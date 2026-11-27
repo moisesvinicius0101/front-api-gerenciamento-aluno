@@ -1,15 +1,23 @@
+
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth";
 import { Icon, initials } from "./ui";
 
-const links = [
+const adminLinks = [
   { to: "/", label: "Dashboard", icon: "dashboard", end: true },
   { to: "/students", label: "Alunos", icon: "users" },
   { to: "/courses", label: "Cursos", icon: "book" },
 ];
 
+const userLinks = [
+  { to: "/profile", label: "Perfil", icon: "users" },
+  { to: "/catalog", label: "Cursos disponíveis", icon: "book" },
+];
+
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
+  const links = isAdmin ? adminLinks : userLinks;
+
   return (
     <div className="shell">
       <aside className="sidebar">
