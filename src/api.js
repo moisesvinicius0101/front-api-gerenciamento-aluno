@@ -36,7 +36,7 @@ async function request(path, { method = "GET", body, form, auth = true } = {}) {
   try {
     res = await fetch(`${API_URL}${path}`, { method, headers, body: payload });
   } catch {
-    throw new ApiError(0, "Não foi possível conectar à API. Ela está rodando?");
+    throw new ApiError(0, "Não foi possível conectar ao servidor. Verifique sua conexão com a internet.");
   }
 
   if (res.status === 401 && auth) {
