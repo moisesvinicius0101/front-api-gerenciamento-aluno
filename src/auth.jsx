@@ -19,10 +19,12 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(email, password) {
-    const { access_token } = await api.login(email, password);
-    setToken(access_token);
-    setUser(await api.me());
-  }
+  const { access_token } = await api.login(email, password);
+  setToken(access_token);
+  const me = await api.me();
+  setUser(me);
+  return me;
+}
 
   async function register(email, password) {
     await api.register(email, password);
