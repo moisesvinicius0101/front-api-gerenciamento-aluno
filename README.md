@@ -11,14 +11,7 @@ Interface web para cadastrar alunos, organizar cursos e acompanhar tudo em um s�
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
 ![React Router](https://img.shields.io/badge/React_Router-CA4245?logo=reactrouter&logoColor=white)
 ![Google Login](https://img.shields.io/badge/Login_com_Google-4285F4?logo=google&logoColor=white)
-
-<!--
-  📸 FOTO PRINCIPAL
-  Tire um print da tela de login ou do painel e salve em:
-  docs/screenshots/capa.png
--->
-<img src="docs/screenshots/capa.png" alt="EduGest - tela principal" width="800">
-
+ 
 </div>
 
 ## 📑 Sumário
