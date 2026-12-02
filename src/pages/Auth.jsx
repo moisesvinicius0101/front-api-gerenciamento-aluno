@@ -1,7 +1,9 @@
+
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { Icon } from "../components/ui";
+import GoogleButton from "../components/GoogleButton";
 
 function Shell({ title, subtitle, footer, children }) {
   return (
@@ -43,7 +45,18 @@ function useAuthForm(action, validate) {
       setBusy(false);
     }
   }
-  return { email, setEmail, password, setPassword, confirm, setConfirm, error, busy, submit };
+  return { email, setEmail, password, setPassword, confirm, setConfirm, error, setError, busy, submit };
+}
+
+function GoogleSection({ onError }) {
+  return (
+    <>
+      <div className="divider"><span>ou</span></div>
+      <div className="google-wrap">
+        <GoogleButton onError={onError} />
+      </div>
+    </>
+  );
 }
 
 export function Login() {
@@ -64,6 +77,7 @@ export function Login() {
         {f.error && <div className="alert">{f.error}</div>}
         <button className="btn primary" disabled={f.busy}>{f.busy ? "Entrando..." : "Entrar"}</button>
       </form>
+      <GoogleSection onError={f.setError} />
     </Shell>
   );
 }
@@ -91,6 +105,7 @@ export function Register() {
         {f.error && <div className="alert">{f.error}</div>}
         <button className="btn primary" disabled={f.busy}>{f.busy ? "Criando..." : "Criar conta"}</button>
       </form>
+      <GoogleSection onError={f.setError} />
     </Shell>
   );
 }

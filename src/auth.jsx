@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, clearToken, getToken, setToken } from "./api";
 
@@ -19,12 +20,20 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(email, password) {
-  const { access_token } = await api.login(email, password);
-  setToken(access_token);
-  const me = await api.me();
-  setUser(me);
-  return me;
-}
+    const { access_token } = await api.login(email, password);
+    setToken(access_token);
+    const me = await api.me();
+    setUser(me);
+    return me;
+  }
+
+  async function loginWithGoogle(credential) {
+    const { access_token } = await api.google(credential);
+    setToken(access_token);
+    const me = await api.me();
+    setUser(me);
+    return me;
+  }
 
   async function register(email, password) {
     await api.register(email, password);
@@ -37,7 +46,17 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin: user?.role === "admin" }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        login,
+        loginWithGoogle,
+        register,
+        logout,
+        isAdmin: user?.role === "admin",
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

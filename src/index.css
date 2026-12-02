@@ -103,3 +103,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
   .content{padding:1rem}.grid-2,.row{grid-template-columns:1fr}
   .auth{grid-template-columns:1fr}.auth-hero{padding:1.5rem}.auth-hero h1{font-size:1.4rem;margin-top:.5rem}
 }
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+.google-wrap {
+  display: flex;
+  justify-content: center;
+}
