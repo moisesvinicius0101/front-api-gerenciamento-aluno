@@ -58,9 +58,12 @@ const crud = (base) => ({
   remove: (id) => request(`${base}/${id}`, { method: "DELETE" }),
 });
 
+
 export const api = {
   login: (email, password) =>
     request("/auth/login", { method: "POST", form: { username: email, password }, auth: false }),
+  google: (credential) =>
+    request("/auth/google", { method: "POST", body: { credential }, auth: false }),
   register: (email, password) =>
     request("/auth/register", { method: "POST", body: { email, password }, auth: false }),
   me: () => request("/auth/me"),
