@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { Icon } from "../components/ui";
@@ -31,9 +31,19 @@ function useAuthForm(action, validate) {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const timer = window.setTimeout(() => {
+      setCooldown((remaining) => Math.max(remaining - 1, 0));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
 
   async function submit(e) {
     e.preventDefault();
+    if (cooldown > 0) return;
     setError("");
     const problem = validate?.({ password, confirm });
     if (problem) return setError(problem);
@@ -42,10 +52,17 @@ function useAuthForm(action, validate) {
       await action(email.trim(), password);
     } catch (err) {
       setError(err.message);
+      setCooldown(err.retryAfter || 0);
       setBusy(false);
     }
   }
-  return { email, setEmail, password, setPassword, confirm, setConfirm, error, setError, busy, submit };
+  return { email, setEmail, password, setPassword, confirm, setConfirm, error, setError, busy, cooldown, submit };
+}
+
+function formatCooldown(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
 function GoogleSection({ onError }) {
@@ -74,8 +91,14 @@ export function Login() {
         <label>Senha
           <input type="password" value={f.password} onChange={(e) => f.setPassword(e.target.value)} placeholder="Sua senha" required />
         </label>
-        {f.error && <div className="alert">{f.error}</div>}
-        <button className="btn primary" disabled={f.busy}>{f.busy ? "Entrando..." : "Entrar"}</button>
+        {f.error && (
+          <div className="alert" role="alert" aria-live="polite">
+            {f.error}{f.cooldown > 0 && ` Tente novamente em ${formatCooldown(f.cooldown)}.`}
+          </div>
+        )}
+        <button className="btn primary" disabled={f.busy || f.cooldown > 0}>
+          {f.busy ? "Entrando..." : f.cooldown > 0 ? `Aguarde ${formatCooldown(f.cooldown)}` : "Entrar"}
+        </button>
       </form>
       <GoogleSection onError={f.setError} />
     </Shell>
