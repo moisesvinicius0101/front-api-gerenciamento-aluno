@@ -6,9 +6,10 @@ export const setToken = (t) => localStorage.setItem(KEY, t);
 export const clearToken = () => localStorage.removeItem(KEY);
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, retryAfter = 0) {
     super(message);
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -45,8 +46,13 @@ async function request(path, { method = "GET", body, form, auth = true } = {}) {
   }
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) {
-    const msg = res.status === 403 ? "Você não tem permissão para esta ação." : parseDetail(data?.detail);
-    throw new ApiError(res.status, msg);
+    const retryAfter = Number(res.headers.get("Retry-After")) || 0;
+    const msg = res.status === 403
+      ? "Você não tem permissão para esta ação."
+      : res.status === 429
+        ? "Muitas tentativas de login."
+        : parseDetail(data?.detail);
+    throw new ApiError(res.status, msg, retryAfter);
   }
   return data;
 }

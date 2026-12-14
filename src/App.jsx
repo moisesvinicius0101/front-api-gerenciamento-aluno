@@ -9,6 +9,7 @@ import Students from "./pages/Students";
 import Courses from "./pages/Courses";
 import Profile from "./pages/Profile";
 import Catalog from "./pages/Catalog";
+import NotFound from "./pages/NotFound";
 
 function Private() {
   const { user, loading } = useAuth();
@@ -34,7 +35,7 @@ export default function App() {
         <Route path="profile" element={<Profile />} />
         <Route path="catalog" element={<Catalog />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
