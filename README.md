@@ -45,6 +45,8 @@ O fluxo de matrícula é simples: a pessoa cria a conta, vê os cursos disponív
 
 <img src="docs/screenshots/img-home.png" alt="EduGest - tela principal" width="800">
 
+<img src="docs/screenshots/img-register.png" alt="EduGest - tela principal" width="800">
+
 ### Área do usuário
 
 <img src="docs/screenshots/page-user.png" alt="Área do usuário" width="800">
