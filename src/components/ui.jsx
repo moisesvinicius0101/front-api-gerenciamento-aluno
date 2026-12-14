@@ -38,7 +38,12 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={notify}>
       {children}
       <div className="toasts">
-        {toasts.map((t) => <div key={t.id} className={`toast ${t.type}`}>{t.message}</div>)}
+        {toasts.map((t) => (
+          <div key={t.id} className={`toast ${t.type}`} role={t.type === "error" ? "alert" : "status"}>
+            <span className="toast-icon" aria-hidden="true">{t.type === "error" ? "!" : "✓"}</span>
+            <span>{t.message}</span>
+          </div>
+        ))}
       </div>
     </ToastContext.Provider>
   );

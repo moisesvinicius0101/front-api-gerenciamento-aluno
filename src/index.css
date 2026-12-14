@@ -74,6 +74,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .icon-btn{border:0;background:transparent;color:var(--muted);padding:.45rem;border-radius:8px;cursor:pointer;display:grid;place-items:center}
 .icon-btn:hover{background:var(--bg);color:var(--text)}.icon-btn.danger:hover{background:var(--danger-soft);color:var(--danger)}
 .alert{background:var(--danger-soft);color:var(--danger);padding:.65rem .8rem;border-radius:10px;font-size:.9rem}
+.field-error{color:var(--danger);font-size:.8rem;margin-top:-.7rem}
+.password-checklist{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.35rem .75rem;color:var(--muted);font-size:.78rem}
+.password-checklist li{display:flex;align-items:center;gap:.4rem}
+.password-checklist li span{width:1rem;text-align:center}
+.password-checklist li.met{color:var(--ok);font-weight:600}
+.spinner{width:1rem;height:1rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;flex-shrink:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* modal & toast */
 .overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:1rem;z-index:50}
@@ -81,9 +88,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--primary);outline
 .modal-head{display:flex;justify-content:space-between;align-items:center}
 .modal-actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.25rem}
 .toasts{position:fixed;right:1rem;bottom:1rem;display:flex;flex-direction:column;gap:.5rem;z-index:60}
-.toast{padding:.75rem 1rem;border-radius:10px;color:#fff;background:var(--ok);box-shadow:0 8px 20px rgba(0,0,0,.2);animation:in .2s}
-.toast.error{background:var(--danger)}
+.toast{display:flex;align-items:center;gap:.65rem;min-width:250px;max-width:min(420px,calc(100vw - 2rem));padding:.85rem 1rem;border-radius:12px;color:#fff;background:#15803d;box-shadow:0 12px 30px rgba(15,23,42,.22);animation:in .2s}
+.toast.error{background:#b91c1c}
+.toast-icon{display:grid;place-items:center;width:1.35rem;height:1.35rem;border:1px solid rgba(255,255,255,.55);border-radius:50%;font-weight:800;flex-shrink:0}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* auth */
 .auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
