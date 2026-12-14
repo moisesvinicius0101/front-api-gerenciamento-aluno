@@ -74,6 +74,8 @@ Usuários consultam o perfil e os cursos disponíveis (somente leitura).
 - ⏳ **Sessão persistente**: o login continua ao recarregar a página
 - 🚪 **Logout automático** quando o token expira
 - 💬 Mensagens de erro claras, inclusive para falhas de conexão e validação (422)
+- ✅ Formulários com validação em tempo real, checklist de senha forte e bloqueio de provedores temporários conhecidos
+- 🔄 Botões com estado de carregamento e notificações de sucesso/erro
 
 ## 🛠 Tecnologias
 
@@ -83,6 +85,8 @@ Usuários consultam o perfil e os cursos disponíveis (somente leitura).
 | Build e servidor de desenvolvimento | Vite |
 | Rotas | React Router |
 | Login com Google | `@react-oauth/google` |
+| Formulários | `react-hook-form` |
+| Validação | `zod` + `@hookform/resolvers` |
 | Requisições | `fetch` nativo, com cliente próprio em `src/api.js` |
 | Estilo | CSS puro |
 | Qualidade de código | ESLint |
@@ -99,7 +103,10 @@ front-api-gerenciamento-aluno/
 │   │   ├── AdminRoute.jsx  # bloqueia rotas de administrador
 │   │   ├── GoogleButton.jsx
 │   │   ├── Layout.jsx      # menu lateral e estrutura das páginas
+│   │   ├── Spinner.jsx     # indicador de carregamento dos formulários
 │   │   └── ui.jsx          # componentes reutilizáveis (ícones, toasts)
+│   ├── schemas/
+│   │   └── forms.js        # validações dos formulários com Zod
 │   ├── pages/
 │   │   ├── Auth.jsx        # login e cadastro
 │   │   ├── Catalog.jsx     # cursos disponíveis

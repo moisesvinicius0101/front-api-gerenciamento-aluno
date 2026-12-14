@@ -1,9 +1,17 @@
 
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
 import { useAuth } from "../auth";
-import { Icon } from "../components/ui";
+import { Icon, useToast } from "../components/ui";
+import Spinner from "../components/Spinner";
 import GoogleButton from "../components/GoogleButton";
+import {
+  loginSchema,
+  passwordRequirements,
+  registerSchema,
+} from "../schemas/forms";
 
 function Shell({ title, subtitle, footer, children }) {
   return (
@@ -25,40 +33,6 @@ function Shell({ title, subtitle, footer, children }) {
   );
 }
 
-function useAuthForm(action, validate) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
-
-  useEffect(() => {
-    if (cooldown <= 0) return undefined;
-    const timer = window.setTimeout(() => {
-      setCooldown((remaining) => Math.max(remaining - 1, 0));
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [cooldown]);
-
-  async function submit(e) {
-    e.preventDefault();
-    if (cooldown > 0) return;
-    setError("");
-    const problem = validate?.({ password, confirm });
-    if (problem) return setError(problem);
-    setBusy(true);
-    try {
-      await action(email.trim(), password);
-    } catch (err) {
-      setError(err.message);
-      setCooldown(err.retryAfter || 0);
-      setBusy(false);
-    }
-  }
-  return { email, setEmail, password, setPassword, confirm, setConfirm, error, setError, busy, cooldown, submit };
-}
-
 function formatCooldown(seconds) {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
@@ -78,57 +52,152 @@ function GoogleSection({ onError }) {
 
 export function Login() {
   const { user, login } = useAuth();
-  const f = useAuthForm(login);
+  const notify = useToast();
+  const [error, setError] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+  const {
+    register: registerField,
+    handleSubmit,
+    formState: { errors, isSubmitting, isValid },
+  } = useForm({
+    resolver: zodResolver(loginSchema),
+    mode: "onChange",
+    defaultValues: { email: "", password: "" },
+  });
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const timer = window.setTimeout(() => {
+      setCooldown((remaining) => Math.max(remaining - 1, 0));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  async function submit(values) {
+    setError("");
+    try {
+      await login(values.email, values.password);
+      notify("Login realizado com sucesso.");
+    } catch (err) {
+      setError(err.message);
+      setCooldown(err.retryAfter || 0);
+      notify(err.message, "error");
+    }
+  }
+
+  function handleGoogleError(message) {
+    setError(message);
+    notify(message, "error");
+  }
+
   if (user) return <Navigate to="/" replace />;
 
   return (
     <Shell title="Bem-vindo de volta" subtitle="Entre com a sua conta para continuar."
       footer={<>Não tem conta? <Link to="/register">Cadastre-se</Link></>}>
-      <form className="form" onSubmit={f.submit}>
-        <label>E-mail
-          <input type="email" value={f.email} onChange={(e) => f.setEmail(e.target.value)} placeholder="voce@email.com" required />
+      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+        <label htmlFor="login-email">E-mail
+          <input id="login-email" type="email" autoComplete="email" placeholder="voce@email.com"
+            aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "login-email-error" : undefined}
+            {...registerField("email")} />
         </label>
-        <label>Senha
-          <input type="password" value={f.password} onChange={(e) => f.setPassword(e.target.value)} placeholder="Sua senha" required />
+        {errors.email && <span id="login-email-error" className="field-error" role="alert">{errors.email.message}</span>}
+        <label htmlFor="login-password">Senha
+          <input id="login-password" type="password" autoComplete="current-password" placeholder="Sua senha"
+            aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "login-password-error" : undefined}
+            {...registerField("password")} />
         </label>
-        {f.error && (
+        {errors.password && <span id="login-password-error" className="field-error" role="alert">{errors.password.message}</span>}
+        {error && (
           <div className="alert" role="alert" aria-live="polite">
-            {f.error}{f.cooldown > 0 && ` Tente novamente em ${formatCooldown(f.cooldown)}.`}
+            {error}{cooldown > 0 && ` Tente novamente em ${formatCooldown(cooldown)}.`}
           </div>
         )}
-        <button className="btn primary" disabled={f.busy || f.cooldown > 0}>
-          {f.busy ? "Entrando..." : f.cooldown > 0 ? `Aguarde ${formatCooldown(f.cooldown)}` : "Entrar"}
+        <button className="btn primary" disabled={!isValid || isSubmitting || cooldown > 0} aria-busy={isSubmitting}>
+          {isSubmitting && <Spinner label="Entrando" />}
+          {isSubmitting ? "Entrando..." : cooldown > 0 ? `Aguarde ${formatCooldown(cooldown)}` : "Entrar"}
         </button>
       </form>
-      <GoogleSection onError={f.setError} />
+      <GoogleSection onError={handleGoogleError} />
     </Shell>
   );
 }
 
 export function Register() {
   const { user, register } = useAuth();
-  const f = useAuthForm(register, ({ password, confirm }) =>
-    password.length < 8 ? "A senha precisa ter pelo menos 8 caracteres."
-      : password !== confirm ? "As senhas não coincidem." : null);
+  const notify = useToast();
+  const [error, setError] = useState("");
+  const {
+    register: registerField,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting, isValid },
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    mode: "onChange",
+    defaultValues: { email: "", password: "", confirmPassword: "" },
+  });
+  const password = useWatch({ control, name: "password" }) ?? "";
+
+  async function submit(values) {
+    setError("");
+    try {
+      await register(values.email, values.password);
+      notify("Conta criada com sucesso.");
+    } catch (err) {
+      setError(err.message);
+      notify(err.message, "error");
+    }
+  }
+
+  function handleGoogleError(message) {
+    setError(message);
+    notify(message, "error");
+  }
+
   if (user) return <Navigate to="/" replace />;
 
   return (
     <Shell title="Crie sua conta" subtitle="Novas contas começam com acesso de consulta."
       footer={<>Já tem conta? <Link to="/login">Entrar</Link></>}>
-      <form className="form" onSubmit={f.submit}>
-        <label>E-mail
-          <input type="email" value={f.email} onChange={(e) => f.setEmail(e.target.value)} placeholder="voce@email.com" required />
+      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+        <label htmlFor="register-email">E-mail
+          <input id="register-email" type="email" autoComplete="email" placeholder="voce@email.com"
+            aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "register-email-error" : undefined}
+            {...registerField("email")} />
         </label>
-        <label>Senha
-          <input type="password" value={f.password} onChange={(e) => f.setPassword(e.target.value)} placeholder="Mínimo de 8 caracteres" required />
+        {errors.email && <span id="register-email-error" className="field-error" role="alert">{errors.email.message}</span>}
+        <label htmlFor="register-password">Senha
+          <input id="register-password" type="password" autoComplete="new-password" placeholder="Crie uma senha forte"
+            aria-invalid={Boolean(errors.password)} aria-describedby="password-requirements"
+            {...registerField("password")} />
         </label>
-        <label>Confirmar senha
-          <input type="password" value={f.confirm} onChange={(e) => f.setConfirm(e.target.value)} placeholder="Repita a senha" required />
+        <ul className="password-checklist" id="password-requirements" aria-label="Requisitos da senha">
+          {passwordRequirements.map((requirement) => {
+            const satisfied = requirement.test(password);
+            return (
+              <li key={requirement.key} className={satisfied ? "met" : ""}>
+                <span aria-hidden="true">{satisfied ? "✓" : "○"}</span>
+                {requirement.label}
+              </li>
+            );
+          })}
+        </ul>
+        {errors.password && <span className="field-error" role="alert">{errors.password.message}</span>}
+        <label htmlFor="register-confirm-password">Confirmar senha
+          <input id="register-confirm-password" type="password" autoComplete="new-password" placeholder="Repita a senha"
+            aria-invalid={Boolean(errors.confirmPassword)}
+            aria-describedby={errors.confirmPassword ? "register-confirm-password-error" : undefined}
+            {...registerField("confirmPassword")} />
         </label>
-        {f.error && <div className="alert">{f.error}</div>}
-        <button className="btn primary" disabled={f.busy}>{f.busy ? "Criando..." : "Criar conta"}</button>
+        {errors.confirmPassword && <span id="register-confirm-password-error" className="field-error" role="alert">{errors.confirmPassword.message}</span>}
+        {error && <div className="alert" role="alert" aria-live="polite">{error}</div>}
+        <button className="btn primary" disabled={!isValid || isSubmitting} aria-busy={isSubmitting}>
+          {isSubmitting && <Spinner label="Criando conta" />}
+          {isSubmitting ? "Criando..." : "Criar conta"}
+        </button>
       </form>
-      <GoogleSection onError={f.setError} />
+      <GoogleSection onError={handleGoogleError} />
     </Shell>
   );
 }
